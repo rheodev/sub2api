@@ -145,6 +145,22 @@ const baseImageRow = {
 }
 
 describe('admin UsageTable tooltip', () => {
+  it.each([
+    [200, 800, 0, '80%'],
+    [100, 600, 300, '60%'],
+    [10000, 1, 0, '<0.1%'],
+    [100, 0, 50, null],
+    [0, 0, 0, null],
+  ] as const)('renders cache hit rate for input=%i read=%i creation=%i', (input, read, creation, expected) => {
+    const row = { ...baseImageRow, image_count: 0, billing_mode: 'token', input_tokens: input, cache_read_tokens: read, cache_creation_tokens: creation }
+    const wrapper = mount(UsageTable, {
+      props: { data: [row], loading: false, columns: [{ key: 'tokens', label: 'Token' }] },
+      global: { stubs: { DataTable: DataTableStub, EmptyState: true, Icon: true, Teleport: true } },
+    })
+    if (expected === null) expect(wrapper.text()).not.toContain('usage.cacheHitRate')
+    else expect(wrapper.text()).toContain(`usage.cacheHitRate ${expected}`)
+  })
+
   it('shows output TPS in the latency cell using total duration', () => {
     const row = { ...baseImageRow, image_count: 0, billing_mode: 'token', output_tokens: 1000, duration_ms: 20_000, first_token_ms: 10_000 }
     const wrapper = mount(UsageTable, {
