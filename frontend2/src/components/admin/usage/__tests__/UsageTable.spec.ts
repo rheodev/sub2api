@@ -157,8 +157,12 @@ describe('admin UsageTable tooltip', () => {
       props: { data: [row], loading: false, columns: [{ key: 'tokens', label: 'Token' }] },
       global: { stubs: { DataTable: DataTableStub, EmptyState: true, Icon: true, Teleport: true } },
     })
-    if (expected === null) expect(wrapper.text()).not.toContain('usage.cacheHitRate')
-    else expect(wrapper.text()).toContain(`usage.cacheHitRate ${expected}`)
+    const indicator = wrapper.find('[title="usage.cacheHitRate"]')
+    expect(indicator.exists()).toBe(expected !== null)
+    if (expected !== null) {
+      expect(indicator.find('svg').exists()).toBe(true)
+      expect(indicator.get('span:not(.sr-only)').text()).toBe(expected)
+    }
   })
 
   it('shows output TPS in the latency cell using total duration', () => {
