@@ -687,6 +687,29 @@ test('redemption feedback, history retry and paging work across viewports', asyn
   expect(errors).toEqual([])
 })
 
+test('MCP connection displays the service address and revokes an app', async ({ page }, info) => {
+  await prepare(page, 'user', info.project.name === 'mobile', false, { mcp_enabled: true })
+  const resource = 'https://mcp.example.test/mcp'
+  const grant = {
+    id: 'local-preview', client_id: 'preview-client', client_name: 'Preview Assistant', scope: 'user',
+    read_only: true, created_at: timestamp, expires_at: '2099-01-01T00:00:00Z',
+    last_used_at: null, revoked_at: null, invalidated: false,
+  }
+  await page.route(/\/api\/v1\/user\/mcp\/config(?:\?|$)/, route => route.fulfill({ json: { code: 0, data: { resource } } }))
+  await page.route(/\/api\/v1\/user\/mcp\/grants(?:\?|$)/, route => route.fulfill({ json: { code: 0, data: [grant] } }))
+  await page.route('**/api/v1/user/mcp/grants/local-preview', route => route.fulfill({ json: { code: 0 } }))
+  await page.goto('/settings/mcp')
+  await expect(page.getByRole('textbox', { name: '服务地址' })).toHaveValue(resource)
+  await expect(page.getByText(grant.client_name, { exact: true })).toBeVisible()
+  await capture(page, 'mcp-connection', info.project.name)
+  await page.getByRole('button', { name: `撤销授权 ${grant.client_name}` }).click()
+  await expect(page.getByRole('dialog', { name: '撤销应用授权' })).toBeVisible()
+  const request = page.waitForRequest(req => req.method() === 'DELETE' && req.url().endsWith('/mcp/grants/local-preview'))
+  await page.getByTestId('confirm-revoke').click()
+  await request
+  await expect(page.getByText('已撤销', { exact: true })).toBeVisible()
+})
+
 test('settings drafts survive tab changes and cancelled navigation', async ({ page }, info) => {
   await prepare(page, 'admin')
   await page.goto('/admin/settings')

@@ -1,6 +1,7 @@
 import portal from './portal'
 import adminAccessKeys from './adminAccessKeys'
 import workspace from './workspace'
+import mcp from './mcp'
 import landing from './landing'
 import common from './common'
 import dashboard from './dashboard'
@@ -13,6 +14,7 @@ export default {
   adminAccessKeys,
   ...portal,
   ...workspace,
+  mcp,
   ...landing,
   ...common,
   ...dashboard,

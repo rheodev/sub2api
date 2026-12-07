@@ -4,7 +4,7 @@
 
 ## 开发
 
-在仓库根目录执行（Node.js 20+、pnpm 9.15.9）：
+在仓库根目录执行（Node.js 22+、pnpm 9.15.9）：
 
 ```sh
 pnpm --dir frontend2 install --frozen-lockfile

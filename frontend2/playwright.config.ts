@@ -17,7 +17,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ],
   webServer: {
-    command: 'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 3001 --strictPort',
+    command: 'node node_modules/vite/bin/vite.js --config vite.config.ts --host 127.0.0.1 --port 3001 --strictPort',
     url: 'http://127.0.0.1:3001',
     reuseExistingServer: !process.env.CI,
     timeout: 60000,

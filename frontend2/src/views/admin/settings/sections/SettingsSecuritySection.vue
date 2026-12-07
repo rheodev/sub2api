@@ -243,6 +243,8 @@
                 />
               </div>
 
+              <RegistrationEmailBlacklistEditor />
+
               <!-- Promo Code -->
               <div
                 class="flex items-center justify-between border-t border-gray-100 pt-4 dark:border-dark-700"
@@ -2517,12 +2519,13 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import AdminAccessKeysSettings from '@/components/admin/settings/AdminAccessKeysSettings.vue'
+import RegistrationEmailBlacklistEditor from '@/components/admin/settings/RegistrationEmailBlacklistEditor.vue'
 import { systemSettingsComponents } from '../../useSystemSettings'
 import { useSystemSettingsContext } from '../context'
 
 export default defineComponent({
   name: 'SettingsSecuritySection',
-  components: { ...systemSettingsComponents, AdminAccessKeysSettings },
+  components: { ...systemSettingsComponents, AdminAccessKeysSettings, RegistrationEmailBlacklistEditor },
   setup() { return useSystemSettingsContext() },
 })
 </script>
