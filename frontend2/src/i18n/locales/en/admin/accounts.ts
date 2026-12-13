@@ -681,6 +681,7 @@ export default {
         longContextBilling: 'API long-context pricing',
         longContextBillingDesc:
           'Disabled by default. Enable only when this account\'s upstream charges OpenAI API long-context rates above the model threshold.',
+        bulkTierDowngradeValue: 'Enable for selected accounts',
         ignoreDefaultServiceTierDowngrade: 'Ignore upstream default service tier downgrade',
         ignoreDefaultServiceTierDowngradeDesc:
           'Off by default. Only applies to custom URLs. For Codex relays that always return service_tier=default, retain outbound Fast / Ultrafast billing. Explicit flex downgrades and no-promotion rules still apply. Direct OpenAI API requests always honor actual downgrades.',

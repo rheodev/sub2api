@@ -2607,53 +2607,13 @@
         </div>
       </div>
 
-      <!-- OpenAI API Key 忽略上游 default 档位降级开关 -->
-      <div
+      <OpenAIServiceTierField
         v-if="account?.platform === 'openai' && account?.type === 'apikey'"
-        class="border-t border-gray-200 pt-4 dark:border-dark-600"
-      >
-        <div class="flex items-center justify-between gap-4">
-          <div>
-            <label
-              id="edit-openai-ignore-default-service-tier-downgrade-label"
-              class="input-label mb-0"
-            >
-              {{ t('admin.accounts.openai.ignoreDefaultServiceTierDowngrade') }}
-            </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              {{ t('admin.accounts.openai.ignoreDefaultServiceTierDowngradeDesc') }}
-            </p>
-          </div>
-          <button
-            type="button"
-            data-testid="openai-ignore-default-service-tier-downgrade-toggle"
-            role="switch"
-            aria-labelledby="edit-openai-ignore-default-service-tier-downgrade-label"
-            :disabled="!isCustomOpenAIBaseUrl(editBaseUrl)"
-            :aria-checked="ignoreDefaultTierDowngrade"
-            @click="openAIIgnoreDefaultServiceTierDowngradeEnabled = !openAIIgnoreDefaultServiceTierDowngradeEnabled"
-            :class="[
-              'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
-              'disabled:cursor-not-allowed disabled:opacity-50',
-              ignoreDefaultTierDowngrade ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
-            ]"
-          >
-            <span
-              :class="[
-                'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                ignoreDefaultTierDowngrade ? 'translate-x-5' : 'translate-x-0'
-              ]"
-            />
-          </button>
-        </div>
-        <p
-          v-if="isCustomOpenAIBaseUrl(editBaseUrl) && !openAIIgnoreDefaultServiceTierDowngradeEnabled"
-          class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-900/20 dark:text-amber-300"
-          data-testid="openai-ignore-default-service-tier-downgrade-custom-base-url-hint"
-        >
-          {{ t('admin.accounts.openai.ignoreDefaultServiceTierDowngradeCustomBaseUrlHint') }}
-        </p>
-      </div>
+        id="edit-openai-ignore-default-service-tier-downgrade"
+        :model-value="ignoreDefaultTierDowngrade"
+        :disabled="!isCustomOpenAIBaseUrl(editBaseUrl)"
+        @update:model-value="openAIIgnoreDefaultServiceTierDowngradeEnabled = $event"
+      />
 
       <div
         v-if="account?.platform === 'openai' && (account?.type === 'oauth' || account?.type === 'setup-token')"
@@ -2944,82 +2904,78 @@
 
       <div
         v-if="account?.platform === 'openai' && account?.type === 'oauth' && !isSparkShadow"
-        class="space-y-4 border-t border-gray-200 pt-4 dark:border-dark-600"
+        class="space-y-3 border-t border-[var(--ws-border)] pt-4"
         data-testid="auto-reset-credit-settings"
       >
-        <div class="flex items-center justify-between gap-4">
-          <div class="min-w-0">
-            <label class="input-label mb-0">{{ t('admin.accounts.autoResetCredit.title') }}</label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              {{ t('admin.accounts.autoResetCredit.hint') }}
-            </p>
-          </div>
-          <button
-            type="button"
+        <div class="flex items-center justify-between gap-3">
+          <label for="auto-reset-credit" class="input-label mb-0 cursor-pointer">
+            {{ t('admin.accounts.autoResetCredit.title') }}
+          </label>
+          <Toggle
+            id="auto-reset-credit"
+            v-model="autoResetCreditEnabled"
+            aria-describedby="auto-reset-credit-hint"
             data-testid="auto-reset-credit-enabled"
-            @click="autoResetCreditEnabled = !autoResetCreditEnabled"
-            :class="[
-              'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
-              autoResetCreditEnabled ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
-            ]"
-          >
-            <span
-              :class="[
-                'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                autoResetCreditEnabled ? 'translate-x-5' : 'translate-x-0'
-              ]"
-            />
-          </button>
+          />
         </div>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label class="mb-2 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+        <p id="auto-reset-credit-hint" class="input-hint">{{ t('admin.accounts.autoResetCredit.hint') }}</p>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="flex min-w-0 items-center justify-between gap-3 rounded-md bg-[var(--ws-inset)] px-3 py-2">
+            <label class="flex min-h-11 flex-1 items-center gap-2 text-[13px] text-[var(--ws-text)] has-[:disabled]:text-[var(--ws-muted)]">
               <input
                 v-model="autoResetCredit5hSelected"
                 type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-dark-500"
+                class="h-4 w-4 shrink-0 accent-[var(--ws-action)]"
                 :disabled="!autoResetCreditEnabled"
                 data-testid="auto-reset-credit-5h-condition"
               />
               {{ t('admin.accounts.autoResetCredit.condition5h') }}
             </label>
-            <label class="input-label">{{ t('admin.accounts.autoResetCredit.threshold5h') }}</label>
-            <input
-              v-model.number="autoResetCredit5hThreshold"
-              type="number"
-              min="0.1"
-              max="100"
-              step="0.1"
-              class="input"
-              :disabled="!autoResetCreditEnabled || !autoResetCredit5hSelected"
-              data-testid="auto-reset-credit-5h-threshold"
-            />
+            <div class="relative w-28 shrink-0">
+              <input
+                v-model.number="autoResetCredit5hThreshold"
+                type="number"
+                min="0.1"
+                max="100"
+                step="0.1"
+                class="input pr-8 disabled:opacity-60"
+                :aria-label="t('admin.accounts.autoResetCredit.threshold5h')"
+                aria-describedby="auto-reset-threshold-hint"
+                :disabled="!autoResetCreditEnabled || !autoResetCredit5hSelected"
+                data-testid="auto-reset-credit-5h-threshold"
+              />
+              <span aria-hidden="true" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--ws-muted)]">%</span>
+            </div>
           </div>
-          <div>
-            <label class="mb-2 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+          <div class="flex min-w-0 items-center justify-between gap-3 rounded-md bg-[var(--ws-inset)] px-3 py-2">
+            <label class="flex min-h-11 flex-1 items-center gap-2 text-[13px] text-[var(--ws-text)] has-[:disabled]:text-[var(--ws-muted)]">
               <input
                 v-model="autoResetCredit7dSelected"
                 type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-dark-500"
+                class="h-4 w-4 shrink-0 accent-[var(--ws-action)]"
                 :disabled="!autoResetCreditEnabled"
                 data-testid="auto-reset-credit-7d-condition"
               />
               {{ t('admin.accounts.autoResetCredit.condition7d') }}
             </label>
-            <label class="input-label">{{ t('admin.accounts.autoResetCredit.threshold7d') }}</label>
-            <input
-              v-model.number="autoResetCredit7dThreshold"
-              type="number"
-              min="0.1"
-              max="100"
-              step="0.1"
-              class="input"
-              :disabled="!autoResetCreditEnabled || !autoResetCredit7dSelected"
-              data-testid="auto-reset-credit-7d-threshold"
-            />
+            <div class="relative w-28 shrink-0">
+              <input
+                v-model.number="autoResetCredit7dThreshold"
+                type="number"
+                min="0.1"
+                max="100"
+                step="0.1"
+                class="input pr-8 disabled:opacity-60"
+                :aria-label="t('admin.accounts.autoResetCredit.threshold7d')"
+                aria-describedby="auto-reset-threshold-hint"
+                :disabled="!autoResetCreditEnabled || !autoResetCredit7dSelected"
+                data-testid="auto-reset-credit-7d-threshold"
+              />
+              <span aria-hidden="true" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[var(--ws-muted)]">%</span>
+            </div>
           </div>
         </div>
-        <p class="input-hint">{{ t('admin.accounts.autoResetCredit.thresholdHint') }}</p>
+        <p id="auto-reset-threshold-hint" class="input-hint">{{ t('admin.accounts.autoResetCredit.thresholdHint') }}</p>
       </div>
 
       <!-- 配额控制 (Anthropic OAuth/SetupToken: 亲和 + 窗口费用 + 会话 + RPM 等) -->
@@ -3517,6 +3473,7 @@
 </template>
 
 <script setup lang="ts">
+import OpenAIServiceTierField from './OpenAIServiceTierField.vue'
 import { ref, reactive, computed, watch, nextTick, onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'

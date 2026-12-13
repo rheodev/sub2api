@@ -164,6 +164,7 @@
     "src/components/account/OpenAIImageSizeTiersField.vue",
     "src/components/account/OpenAIQuotaResetCell.vue",
     "src/components/account/OpenAIReferralCell.vue",
+    "src/components/account/OpenAIServiceTierField.vue",
     "src/components/account/OpenCodeGoProtocolRulesEditor.vue",
     "src/components/account/OpenCodeGoUsageCell.vue",
     "src/components/account/QuotaBadge.vue",

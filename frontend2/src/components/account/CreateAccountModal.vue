@@ -3634,53 +3634,13 @@
         </div>
       </div>
 
-      <!-- OpenAI API Key 忽略上游 default 档位降级开关 -->
-      <div
+      <OpenAIServiceTierField
         v-if="form.platform === 'openai' && accountCategory === 'apikey'"
-        class="border-t border-gray-200 pt-4 dark:border-dark-600"
-      >
-        <div class="flex items-center justify-between gap-4">
-          <div>
-            <label
-              id="create-openai-ignore-default-service-tier-downgrade-label"
-              class="input-label mb-0"
-            >
-              {{ t('admin.accounts.openai.ignoreDefaultServiceTierDowngrade') }}
-            </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              {{ t('admin.accounts.openai.ignoreDefaultServiceTierDowngradeDesc') }}
-            </p>
-          </div>
-          <button
-            type="button"
-            data-testid="openai-ignore-default-service-tier-downgrade-toggle"
-            role="switch"
-            aria-labelledby="create-openai-ignore-default-service-tier-downgrade-label"
-            :disabled="!isCustomOpenAIBaseUrl(apiKeyBaseUrl)"
-            :aria-checked="ignoreDefaultTierDowngrade"
-            @click="openAIIgnoreDefaultServiceTierDowngradeEnabled = !openAIIgnoreDefaultServiceTierDowngradeEnabled"
-            :class="[
-              'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
-              'disabled:cursor-not-allowed disabled:opacity-50',
-              ignoreDefaultTierDowngrade ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
-            ]"
-          >
-            <span
-              :class="[
-                'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                ignoreDefaultTierDowngrade ? 'translate-x-5' : 'translate-x-0'
-              ]"
-            />
-          </button>
-        </div>
-        <p
-          v-if="isCustomOpenAIBaseUrl(apiKeyBaseUrl) && !openAIIgnoreDefaultServiceTierDowngradeEnabled"
-          class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-900/20 dark:text-amber-300"
-          data-testid="openai-ignore-default-service-tier-downgrade-custom-base-url-hint"
-        >
-          {{ t('admin.accounts.openai.ignoreDefaultServiceTierDowngradeCustomBaseUrlHint') }}
-        </p>
-      </div>
+        id="create-openai-ignore-default-service-tier-downgrade"
+        :model-value="ignoreDefaultTierDowngrade"
+        :disabled="!isCustomOpenAIBaseUrl(apiKeyBaseUrl)"
+        @update:model-value="openAIIgnoreDefaultServiceTierDowngradeEnabled = $event"
+      />
 
       <div
         v-if="form.platform === 'openai' && accountCategory === 'oauth-based'"
@@ -4352,6 +4312,7 @@
 </template>
 
 <script setup lang="ts">
+import OpenAIServiceTierField from './OpenAIServiceTierField.vue'
 import { ref, reactive, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'

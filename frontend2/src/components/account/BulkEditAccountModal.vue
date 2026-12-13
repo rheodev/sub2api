@@ -238,61 +238,13 @@
         </p>
       </div>
 
-      <!-- OpenAI API Key ignore default service_tier downgrade -->
-      <div
+      <OpenAIServiceTierField
         v-if="allOpenAIAPIKey"
-        class="border-t border-gray-200 pt-4 dark:border-dark-600"
-      >
-        <div class="mb-3 flex items-center justify-between gap-4">
-          <div class="flex-1">
-            <label
-              id="bulk-edit-openai-ignore-default-service-tier-downgrade-label"
-              class="input-label mb-0"
-              for="bulk-edit-openai-ignore-default-service-tier-downgrade-enabled"
-            >
-              {{ t('admin.accounts.openai.ignoreDefaultServiceTierDowngrade') }}
-            </label>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              {{ t('admin.accounts.openai.ignoreDefaultServiceTierDowngradeDesc') }}
-            </p>
-          </div>
-          <input
-            v-model="enableOpenAIIgnoreDefaultServiceTierDowngrade"
-            id="bulk-edit-openai-ignore-default-service-tier-downgrade-enabled"
-            data-testid="bulk-edit-openai-ignore-default-service-tier-downgrade-enabled"
-            type="checkbox"
-            aria-controls="bulk-edit-openai-ignore-default-service-tier-downgrade-body"
-            class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
-          />
-        </div>
-        <div
-          id="bulk-edit-openai-ignore-default-service-tier-downgrade-body"
-          :class="!enableOpenAIIgnoreDefaultServiceTierDowngrade && 'pointer-events-none opacity-50'"
-          role="group"
-          aria-labelledby="bulk-edit-openai-ignore-default-service-tier-downgrade-label"
-        >
-          <button
-            type="button"
-            data-testid="bulk-edit-openai-ignore-default-service-tier-downgrade-toggle"
-            role="switch"
-            aria-labelledby="bulk-edit-openai-ignore-default-service-tier-downgrade-label"
-            :disabled="!enableOpenAIIgnoreDefaultServiceTierDowngrade"
-            :aria-checked="openAIIgnoreDefaultServiceTierDowngradeEnabled"
-            :class="[
-              'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
-              openAIIgnoreDefaultServiceTierDowngradeEnabled ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
-            ]"
-            @click="openAIIgnoreDefaultServiceTierDowngradeEnabled = !openAIIgnoreDefaultServiceTierDowngradeEnabled"
-          >
-            <span
-              :class="[
-                'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
-                openAIIgnoreDefaultServiceTierDowngradeEnabled ? 'translate-x-5' : 'translate-x-0'
-              ]"
-            />
-          </button>
-        </div>
-      </div>
+        id="bulk-edit-openai-ignore-default-service-tier-downgrade"
+        v-model="openAIIgnoreDefaultServiceTierDowngradeEnabled"
+        v-model:apply="enableOpenAIIgnoreDefaultServiceTierDowngrade"
+        bulk
+      />
 
       <!-- OpenAI images: size tier routing -->
       <div
@@ -1613,6 +1565,7 @@
 </template>
 
 <script setup lang="ts">
+import OpenAIServiceTierField from './OpenAIServiceTierField.vue'
 import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'
