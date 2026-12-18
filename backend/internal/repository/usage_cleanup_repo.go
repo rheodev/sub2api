@@ -12,6 +12,7 @@ import (
 	dbent "github.com/Wei-Shaw/sub2api/ent"
 	dbusagecleanuptask "github.com/Wei-Shaw/sub2api/ent/usagecleanuptask"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/usagestats"
 	"github.com/Wei-Shaw/sub2api/internal/service"
 )
 
@@ -286,6 +287,9 @@ func (r *usageCleanupRepository) DeleteUsageLogsBatch(ctx context.Context, filte
 	if filters.StartTime.IsZero() || filters.EndTime.IsZero() {
 		return 0, fmt.Errorf("cleanup filters missing time range")
 	}
+	if filters.MatchRequestedModel && (filters.Model == nil || strings.TrimSpace(*filters.Model) == "") {
+		return 0, fmt.Errorf("cleanup filters missing requested model")
+	}
 	whereClause, args := buildUsageCleanupWhere(filters)
 	if whereClause == "" {
 		return 0, fmt.Errorf("cleanup filters missing time range")
@@ -358,8 +362,11 @@ func buildUsageCleanupWhere(filters service.UsageCleanupFilters) (string, []any)
 	if filters.Model != nil {
 		model := strings.TrimSpace(*filters.Model)
 		if model != "" {
-			conditions = append(conditions, fmt.Sprintf("model = $%d", idx))
-			args = append(args, model)
+			var source string
+			if filters.MatchRequestedModel {
+				source = usagestats.ModelSourceRequested
+			}
+			conditions, args = appendUsageLogModelWhereCondition(conditions, args, model, source)
 			idx++
 		}
 	}

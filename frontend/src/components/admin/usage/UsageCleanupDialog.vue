@@ -333,6 +333,7 @@ const cleanupPayload = computed<CreateUsageCleanupTaskRequest | null>(() => {
   }
   if (localFilters.value.model) {
     payload.model = localFilters.value.model
+    payload.match_requested_model = true
   }
   if (localFilters.value.request_type) {
     payload.request_type = localFilters.value.request_type

@@ -73,6 +73,7 @@ describe('cleanup filters', () => {
     expect(createCleanupTask.mock.calls[0][0]).toStrictEqual({
       ...supported,
       ...expected,
+      match_requested_model: true,
       start_date: '2026-09-01',
       end_date: '2026-09-02',
       timezone: expect.any(String)

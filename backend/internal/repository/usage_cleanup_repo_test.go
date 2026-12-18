@@ -428,6 +428,53 @@ func TestUsageCleanupRepositoryDeleteUsageLogsBatch(t *testing.T) {
 	require.NoError(t, mock.ExpectationsWereMet())
 }
 
+func TestUsageCleanupRepositoryDeleteUsageLogsBatchMissingRequestedModel(t *testing.T) {
+	db, mock := newSQLMock(t)
+	repo := &usageCleanupRepository{sql: db}
+	start := time.Date(2026, 8, 1, 0, 0, 0, 0, time.UTC)
+	blank := " "
+	_, err := repo.DeleteUsageLogsBatch(context.Background(), service.UsageCleanupFilters{
+		StartTime: start, EndTime: start.Add(time.Hour), Model: &blank, MatchRequestedModel: true,
+	}, 10)
+	require.EqualError(t, err, "cleanup filters missing requested model")
+	require.NoError(t, mock.ExpectationsWereMet())
+}
+
+func TestUsageCleanupRepositoryDeleteUsageLogsBatchModelScope(t *testing.T) {
+	for _, tc := range []struct {
+		name                string
+		matchRequestedModel bool
+		remainingID         int64
+	}{
+		{"legacy raw model", false, 1},
+		{"requested model", true, 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := context.Background()
+			db, err := sql.Open("sqlite", ":memory:")
+			require.NoError(t, err)
+			t.Cleanup(func() { _ = db.Close() })
+			db.SetMaxOpenConns(1)
+			_, err = db.Exec(`CREATE TABLE usage_logs (id INTEGER PRIMARY KEY, model TEXT, requested_model TEXT, created_at DATETIME)`)
+			require.NoError(t, err)
+			start := time.Date(2026, 8, 1, 0, 0, 0, 0, time.UTC)
+			loggedAt := start.Add(time.Hour)
+			_, err = db.Exec(`INSERT INTO usage_logs VALUES (1, 'routed', 'selected', ?), (2, 'selected', 'other', ?), (3, 'selected', NULL, ?)`, loggedAt, loggedAt, loggedAt)
+			require.NoError(t, err)
+			model := "selected"
+			repo := &usageCleanupRepository{sql: db}
+			deleted, err := repo.DeleteUsageLogsBatch(ctx, service.UsageCleanupFilters{
+				StartTime: start, EndTime: start.Add(24 * time.Hour), Model: &model, MatchRequestedModel: tc.matchRequestedModel,
+			}, 10)
+			require.NoError(t, err)
+			require.EqualValues(t, 2, deleted)
+			var remaining int64
+			require.NoError(t, db.QueryRow(`SELECT id FROM usage_logs`).Scan(&remaining))
+			require.Equal(t, tc.remainingID, remaining)
+		})
+	}
+}
+
 // 分组日桶失效由 usage_logs 的行级触发器完成，删除批次不显式锁定汇总状态行，
 // 因而不与 usage_logs 写入串行。
 func TestUsageCleanupRepositoryDeleteUsageLogsBatchDoesNotLockGroupRollupState(t *testing.T) {

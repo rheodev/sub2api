@@ -45,7 +45,7 @@ it('shows the active cleanup scope on open, after edits and on confirmation', as
   await confirmation.findAll('button').find(button => button.text() === 'admin.usage.cleanup.confirmSubmit')!.trigger('click')
   expect(createCleanupTask).toHaveBeenNthCalledWith(1, {
     start_date: '2026-09-01', end_date: '2026-09-02', timezone: 'Asia/Tokyo',
-    model: 'second-model', account_id: 33, group_id: 44
+    model: 'second-model', match_requested_model: true, account_id: 33, group_id: 44
   })
 
   await wrapper.setProps({ show: false })
@@ -98,7 +98,7 @@ it.each<[AdminUsageQueryParams, string, boolean?]>([
   expect(wrapper.get('p.break-words').text()).toBe(scope)
   await confirmation.findAll('button').find(button => button.text() === 'admin.usage.cleanup.confirmSubmit')!.trigger('click')
   expect(createCleanupTask).toHaveBeenLastCalledWith({
-    start_date: '2026-09-01', end_date: '2026-09-02', timezone, ...filters,
+    start_date: '2026-09-01', end_date: '2026-09-02', timezone, ...filters, match_requested_model: true,
     ...(legacyStream === undefined ? {} : { stream: legacyStream })
   })
 })

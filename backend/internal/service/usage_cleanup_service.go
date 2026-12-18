@@ -289,6 +289,9 @@ func (s *UsageCleanupService) isTaskCanceled(ctx context.Context, taskID int64) 
 }
 
 func (s *UsageCleanupService) validateFilters(filters UsageCleanupFilters) error {
+	if filters.MatchRequestedModel && (filters.Model == nil || strings.TrimSpace(*filters.Model) == "") {
+		return infraerrors.BadRequest("USAGE_CLEANUP_MISSING_MODEL", "model is required when match_requested_model is enabled")
+	}
 	if filters.StartTime.IsZero() || filters.EndTime.IsZero() {
 		return infraerrors.BadRequest("USAGE_CLEANUP_MISSING_RANGE", "start_date and end_date are required")
 	}

@@ -39,6 +39,7 @@ export interface SimpleApiKey {
 }
 
 export interface UsageCleanupFilters {
+  match_requested_model?: boolean
   start_time: string
   end_time: string
   user_id?: number
@@ -67,6 +68,7 @@ export interface UsageCleanupTask {
 }
 
 export interface CreateUsageCleanupTaskRequest {
+  match_requested_model?: boolean
   start_date: string
   end_date: string
   user_id?: number

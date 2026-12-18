@@ -665,7 +665,7 @@
     "src/api/admin/subscriptions.ts": "174b0c2b2be4c0f7929dbac829a8089156adc510be8fa30f78699325f3d823e0",
     "src/api/admin/system.ts": "a256f6b3929158e926301fadbf4053e255afef8bd014eeab3f2f9036a6e55b48",
     "src/api/admin/tlsFingerprintProfile.ts": "54a1b4fed7326f6afd654a0fc89e1c5f11a3ac11dd334842e35fc32a66ad219f",
-    "src/api/admin/usage.ts": "86c22748bcb09d9daa7bbbbab6399a0dc57022f1021669fe87f149bb39f7dde8",
+    "src/api/admin/usage.ts": "c67b561037d4870f2aebc8e779c3c6b3b77f4eb1d0836206dee0dda1be4f99cf",
     "src/api/admin/userAttributes.ts": "5a80281136189e6e556c58a54d0c166657504f0cab442dde10c0b460f6bf69fd",
     "src/api/admin/users.ts": "2f94c91e7f7f3ae7100ad345cbe881e6534f4155ff77237940f9347054094f78",
     "src/api/adminUIRequest.ts": "7c55cb79e853bc467fc252ea6433054265cef3a652ae6e3b776006b195fa661f",
