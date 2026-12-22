@@ -333,6 +333,7 @@
                 </div>
                 <Toggle :aria-label="t('admin.settings.registration.totp')"
                   v-model="form.totp_enabled"
+                  data-testid="totp-toggle"
                   :disabled="!form.totp_encryption_key_configured"
                 />
               </div>
@@ -408,7 +409,7 @@
                     {{ t("admin.settings.security.stepUpHint") }}
                   </p>
                 </div>
-                <Toggle :aria-label="t('admin.settings.security.stepUp')" v-model="form.step_up_enabled" />
+                <Toggle :aria-label="t('admin.settings.security.stepUp')" v-model="form.step_up_enabled" data-testid="step-up-toggle" />
               </div>
 
               <!-- 会话 IP/UA 绑定 -->

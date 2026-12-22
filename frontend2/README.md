@@ -30,18 +30,18 @@ pnpm --dir frontend2 run test:e2e
 
 ```sh
 # 前端构建后，完整切换 Go embed 资源
-make build-frontend FRONTEND_APP=frontend2
-# 同时构建后端二进制
-make build FRONTEND_APP=frontend2
+make build-frontend
+# 构建嵌入新版前端的后端二进制
+make build
 # 恢复旧版产物并重新构建二进制
 make build FRONTEND_APP=frontend
 # Docker（deploy/Dockerfile 也支持相同参数）
-docker build --build-arg FRONTEND_APP=frontend2 -t sub2api:frontend2 .
+docker build -t sub2api:frontend2 .
 ```
 
-未指定 `FRONTEND_APP` 时默认旧版。新版构建成功后由 `deploy/stage-frontend.mjs` 将完整目录切换到 `backend/internal/web/dist`，移除陈旧资源；拷贝失败保留旧版。发布期间应保留前一个可用二进制/镜像，实际回滚直接切换该版本。
+本分支默认构建新版；指定 `FRONTEND_APP=frontend` 可构建旧版。新版构建成功后由 `deploy/stage-frontend.mjs` 将完整目录切换到 `backend/internal/web/dist`，移除陈旧资源；拷贝失败保留旧版。发布期间应保留前一个可用二进制/镜像，实际回滚直接切换该版本。
 
-CI 分别检查两个前端，新版额外运行浏览器测试。Release 手动触发可选择 `frontend_app`；标签发布读取仓库变量 `FRONTEND_APP`，未配置时为 `frontend`。选择只影响嵌入的前端，不改变后端接口。
+CI 分别检查两个前端，新版额外运行浏览器测试。Release 可手动选择 `frontend_app`，也可通过仓库变量 `FRONTEND_APP` 指定；默认优先构建 `frontend2`，旧标签没有 `frontend2` 时使用 `frontend`。选择只影响嵌入的前端，不改变后端接口。
 
 ## 工程结构
 

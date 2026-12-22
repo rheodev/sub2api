@@ -1,6 +1,6 @@
 .PHONY: build build-backend build-frontend test test-backend test-frontend test-frontend-critical
 
-FRONTEND_APP ?= frontend
+FRONTEND_APP ?= frontend2
 ifeq ($(filter $(FRONTEND_APP),frontend frontend2),)
 $(error FRONTEND_APP must be frontend or frontend2)
 endif
@@ -45,7 +45,7 @@ build-backend: build-frontend
 
 # 编译后端（复用 backend/Makefile）
 build-backend:
-	@$(MAKE) -C backend build
+	@$(MAKE) -C backend build BUILD_TAGS=embed
 
 # 编译前端（需要已安装依赖）
 build-frontend:

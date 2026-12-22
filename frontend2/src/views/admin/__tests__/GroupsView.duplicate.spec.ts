@@ -98,6 +98,7 @@ const sourceGroup: AdminGroup = {
   image_price_1k: null,
   image_price_2k: null,
   image_price_4k: null,
+  image_price_8k: null,
   video_rate_independent: false,
   video_rate_multiplier: 1,
   video_price_480p: null,
@@ -341,6 +342,32 @@ describe('GroupsView duplicate action', () => {
     expect(updateGroup).toHaveBeenCalledWith(42, expect.objectContaining({ image_count_billing: true }));
     wrapper.unmount();
   });
+
+  it('previews an explicit 8K price, including zero, and clears it on update', async () => {
+    const group = { ...sourceGroup, allow_image_generation: true, image_price_8k: 0.25, rate_multiplier: 2 }
+    listGroups.mockResolvedValue({ items: [group], total: 1, page: 1, page_size: 20, pages: 1 })
+    updateGroup.mockResolvedValue({ ...group, image_price_8k: null })
+    const wrapper = mountView()
+    await flushPromises()
+    await wrapper.findAll('button').find(button => button.text() === 'common.edit')!.trigger('click')
+    await flushPromises()
+
+    const form = wrapper.get('#edit-group-form')
+    const price = form.findAll<HTMLInputElement>('input[type="number"]')
+      .find(input => input.element.previousElementSibling?.textContent === '8K ($)')
+    if (!price) throw new Error('Missing 8K price input')
+    expect(price.element.value).toBe('0.25')
+    expect(form.text()).toContain('8K: $0.5')
+    await price.setValue('0')
+    expect(form.findAll('div').some(row => row.text() === '8K: $0')).toBe(true)
+    await price.setValue('')
+    expect(form.text()).not.toContain('8K:')
+
+    await form.trigger('submit')
+    await flushPromises()
+    expect(updateGroup).toHaveBeenCalledWith(42, expect.objectContaining({ image_price_8k: -1 }))
+    wrapper.unmount()
+  })
 
   it('turns off per-image billing when image generation is disabled', async () => {
     const group = { ...sourceGroup, allow_image_generation: true, image_count_billing: true };

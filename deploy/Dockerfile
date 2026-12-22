@@ -17,7 +17,7 @@ ARG GOSUMDB=sum.golang.google.cn
 # -----------------------------------------------------------------------------
 FROM ${NODE_IMAGE} AS frontend-builder
 
-ARG FRONTEND_APP=frontend
+ARG FRONTEND_APP=frontend2
 RUN case "$FRONTEND_APP" in frontend|frontend2) ;; *) echo "Invalid FRONTEND_APP" >&2; exit 1 ;; esac
 WORKDIR /app/${FRONTEND_APP}
 ENV NODE_OPTIONS=--max-old-space-size=1536

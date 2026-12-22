@@ -14,8 +14,8 @@ on:
         description: 'Frontend to embed'
         required: false
         type: choice
-        options: [frontend, frontend2]
-        default: frontend
+        options: [auto, frontend2, frontend]
+        default: auto
       simple_release:
         description: 'Simple release: only x86_64 GHCR image, skip other artifacts'
         required: false
@@ -40,7 +40,6 @@ permissions:
   contents: read
 
 env:
-  FRONTEND_APP: ${{ inputs.frontend_app || vars.FRONTEND_APP || 'frontend' }}
   SIMPLE_RELEASE: ${{ inputs.simple_release == true || vars.SIMPLE_RELEASE == 'true' }}
   DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
 
@@ -103,6 +102,28 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ needs.prepare.outputs.sha }}
+      - name: Select frontend for the checked-out source
+        env:
+          REQUESTED_FRONTEND: ${{ inputs.frontend_app }}
+          REPOSITORY_FRONTEND: ${{ vars.FRONTEND_APP }}
+        run: |
+          app="$REQUESTED_FRONTEND"
+          if [[ -z "$app" || "$app" == auto ]]; then
+            app="${REPOSITORY_FRONTEND:-auto}"
+          fi
+          if [[ "$app" == auto ]]; then
+            app=frontend2
+            if [[ ! -f "$app/pnpm-lock.yaml" ]]; then app=frontend; fi
+          fi
+          case "$app" in
+            frontend|frontend2) ;;
+            *) echo "FRONTEND_APP must be frontend or frontend2" >&2; exit 1 ;;
+          esac
+          if [[ ! -f "$app/pnpm-lock.yaml" ]]; then
+            echo "Selected source has no $app/pnpm-lock.yaml" >&2
+            exit 1
+          fi
+          echo "FRONTEND_APP=$app" >> "$GITHUB_ENV"
       - uses: pnpm/action-setup@v6
         with:
           version: 9.15.9
