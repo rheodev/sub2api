@@ -310,6 +310,30 @@
                 <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
                   {{ t("admin.settings.registration.frontendUrlHint") }}
                 </p>
+                <div class="mt-4">
+                  <label
+                    class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  >
+                    {{ t("admin.settings.registration.frontendUrlAllowlist") }}
+                  </label>
+                  <textarea
+                    :aria-label="t('admin.settings.registration.frontendUrlAllowlist')"
+                    v-model="frontendUrlAllowlistInput"
+                    rows="3"
+                    class="input font-mono text-sm"
+                    data-testid="frontend-url-allowlist-input"
+                    :placeholder="
+                      t(
+                        'admin.settings.registration.frontendUrlAllowlistPlaceholder',
+                      )
+                    "
+                  />
+                  <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                    {{
+                      t("admin.settings.registration.frontendUrlAllowlistHint")
+                    }}
+                  </p>
+                </div>
               </div>
 
               <!-- TOTP 2FA -->

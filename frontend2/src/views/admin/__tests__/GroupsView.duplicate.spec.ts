@@ -343,6 +343,27 @@ describe('GroupsView duplicate action', () => {
     wrapper.unmount();
   });
 
+  it.each(['gemini', 'grok'])('saves %s search pricing and limits voice pricing to Grok', async (platform) => {
+    const group = { ...sourceGroup, platform, search_price_per_1k: 12 }
+    listGroups.mockResolvedValue({ items: [group], total: 1, page: 1, page_size: 20, pages: 1 })
+    updateGroup.mockResolvedValue(group)
+    const wrapper = mountView()
+    await flushPromises()
+    await wrapper.findAll('button').find(button => button.text() === 'common.edit')!.trigger('click')
+    await flushPromises()
+
+    const form = wrapper.get('#edit-group-form')
+    const price = form.get<HTMLInputElement>('[data-testid="edit-search-price"]')
+    expect(price.element.value).toBe('12')
+    expect(form.text()).toContain(platform === 'gemini' ? 'admin.groups.geminiGroundingPricing.price' : 'admin.groups.explicitPricing.searchPricePer1k')
+    expect(form.findAll('[data-testid^="edit-audio-"]')).toHaveLength(platform === 'grok' ? 3 : 0)
+    await price.setValue('0')
+    await form.trigger('submit')
+    await flushPromises()
+    expect(updateGroup).toHaveBeenCalledWith(42, expect.objectContaining({ search_price_per_1k: 0 }))
+    wrapper.unmount()
+  })
+
   it('previews an explicit 8K price, including zero, and clears it on update', async () => {
     const group = { ...sourceGroup, allow_image_generation: true, image_price_8k: 0.25, rate_multiplier: 2 }
     listGroups.mockResolvedValue({ items: [group], total: 1, page: 1, page_size: 20, pages: 1 })
