@@ -582,6 +582,7 @@
     "src/views/admin/ops/components/OpsThroughputTrendChart.vue",
     "src/views/admin/ops/types.ts",
     "src/views/admin/ops/utils/accountNameMap.ts",
+    "src/views/admin/ops/utils/emailSeverity.ts",
     "src/views/admin/ops/utils/errorDetailResponse.ts",
     "src/views/admin/ops/utils/opsErrorParams.ts",
     "src/views/admin/ops/utils/opsFormatters.ts",
