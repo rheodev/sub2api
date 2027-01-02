@@ -674,7 +674,7 @@
     "src/api/announcements.ts": "1a0ee9b5942912c0400b29d93220db726a7b38500c036ec7a81744eae43d436d",
     "src/api/auth.ts": "ab5a86c199d45762ed805193d0d5fbae84df0595571ba67cab94436abf99fcc7",
     "src/api/batchImage.ts": "7ef62a9b82a505aa22c9966ca555a92508e599f2b198df99bc218278963f5eb5",
-    "src/api/channelMonitor.ts": "4caaf606746ba526024ef9fb1ef7f9d566e2169981b3726edcddb701ab8d9e75",
+    "src/api/channelMonitor.ts": "502d77fe0e402d9e417d7eefd319eb3537d901414865b006085854e09f20dab0",
     "src/api/channelMonitorV2.ts": "0c7a0929525c22f80953c2b377a48226a89249231a4cbbc4e1efbaef18559ebd",
     "src/api/channels.ts": "1fc31552bae47d6b21db38d0102db10b7606f54cb3346ca2529f8cf3f5811f89",
     "src/api/client.ts": "c63453df72b212685b8a6d70a7eb211797bcddf1ada946e43e4447724f199c51",
